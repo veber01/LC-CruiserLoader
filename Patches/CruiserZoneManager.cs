@@ -108,28 +108,51 @@ namespace CruiserLoader.Patches
         { "TZP-Inhalant",    15 },
     };
 
-            foreach (Item item in allItemsList)
+            var itemNames = allItemsList
+                .Where(item => !item.isScrap || item.itemName == "Kitchen knife" || item.itemName == "Shotgun")
+                .Select(item => item.itemName)
+                .Where(name => name != "Binoculars" && name != "box" && name != "Mapper")
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .ToList();
+
+            var usedConfigKeys = new HashSet<string>(
+                itemNames.Where(name => name == SanitizeConfigKey(name)), StringComparer.Ordinal);
+
+            foreach (string itemName in itemNames)
             {
-                if (item.isScrap && !item.itemName.Equals("Kitchen knife") && !item.itemName.Equals("Shotgun")) continue;
-                if (item.itemName == "Binoculars" || item.itemName == "box" || item.itemName == "Mapper") continue;
+                string configKey = SanitizeConfigKey(itemName);
+                if (configKey != itemName)
+                {
+                    string baseKey = configKey;
+                    int suffix = 2;
+                    while (!usedConfigKeys.Add(configKey))
+                        configKey = $"{baseKey}_{suffix++}";
+                }
 
-                string defaultZone = defaultZones.GetValueOrDefault(item.itemName, "");
-                int defaultCount = defaultCounts.GetValueOrDefault(item.itemName, 5);
+                string defaultZone = defaultZones.GetValueOrDefault(itemName, "");
+                int defaultCount = defaultCounts.GetValueOrDefault(itemName, 5);
 
-                ItemZoneConfig[item.itemName] = CruiserLoader.ItemZoneConfig.Bind(
+                ItemZoneConfig[itemName] = CruiserLoader.ItemZoneConfig.Bind(
                     "Items",
-                    item.itemName,
+                    configKey,
                     defaultZone,
-                    $"Set cruiser zone for {item.itemName}. Leave empty to not move. (e.g. A1, B2, C3)"
+                    $"Set cruiser zone for {itemName}. Leave empty to not move. (e.g. A1, B2, C3)"
                 );
 
-                ItemCountConfig[item.itemName] = CruiserLoader.ItemZoneConfig.Bind(
+                ItemCountConfig[itemName] = CruiserLoader.ItemZoneConfig.Bind(
                     "ItemCounts",
-                    item.itemName,
+                    configKey,
                     defaultCount,
-                    $"How many {item.itemName} to move to cruiser."
+                    $"How many {itemName} to move to cruiser."
                 );
             }
+        }
+
+        private static string SanitizeConfigKey(string name)
+        {
+            return name.Replace('=', '_').Replace('\r', '_').Replace('\n', '_').Replace('\t', '_')
+                .Replace('\\', '_').Replace('"', '_').Replace('\'', '_').Replace('[', '_').Replace(']', '_');
         }
 
         internal static void TranslateDictionaries()
