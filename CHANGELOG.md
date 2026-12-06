@@ -1,3 +1,7 @@
+# v0.1.3
+
+- Added item name sanitizations before passing them onto Config.Bind.
+
 # v0.1.2
 
 - added a new config entry for client use without host having the mod. It does work just fine but i cannot guarantee that it wont ever break, so i just keep it disabled by default (to enable it, go into the config and set "Experimental ClientUse" to true)

@@ -1,6 +1,6 @@
 {
 	"name": "CruiserLoader",
-	"version_number": "0.1.1",
+	"version_number": "0.1.3",
 	"website_url": "https://github.com/veber01/cruiserloader",
 	"description": "Automatic cruiser loader for Dine.",
 	"dependencies": [
